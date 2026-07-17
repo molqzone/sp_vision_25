@@ -272,7 +272,9 @@ cv::Mat YOLOV8::get_pattern(const cv::Mat & bgr_img, const Armor & armor) const
 
 void YOLOV8::save(const Armor & armor) const
 {
-  auto file_name = fmt::format("{:%Y-%m-%d_%H-%M-%S}", std::chrono::system_clock::now());
+  const auto now = std::chrono::system_clock::now();
+  const auto local_time = fmt::localtime(std::chrono::system_clock::to_time_t(now));
+  auto file_name = fmt::format("{:%Y-%m-%d_%H-%M-%S}", local_time);
   auto img_path = fmt::format("{}/{}_{}.jpg", save_path_, armor.name, file_name);
   cv::imwrite(img_path, armor.pattern);
 }

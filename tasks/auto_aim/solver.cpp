@@ -97,13 +97,9 @@ std::vector<cv::Point2f> Solver::reproject_armor(
   auto sin_pitch = std::sin(pitch);
   auto cos_pitch = std::cos(pitch);
 
-  // clang-format off
-  const Eigen::Matrix3d R_armor2world {
-    {cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch},
-    {sin_yaw * cos_pitch,  cos_yaw, sin_yaw * sin_pitch},
-    {         -sin_pitch,        0,           cos_pitch}
-  };
-  // clang-format on
+  Eigen::Matrix3d R_armor2world;
+  R_armor2world << cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch, sin_yaw * cos_pitch, cos_yaw,
+    sin_yaw * sin_pitch, -sin_pitch, 0, cos_pitch;
 
   // get R_armor2camera t_armor2camera
   const Eigen::Vector3d & t_armor2world = xyz_in_world;
@@ -162,13 +158,9 @@ double Solver::oupost_reprojection_error(Armor armor, const double & pitch)
   auto sin_pitch = std::sin(pitch);
   auto cos_pitch = std::cos(pitch);
 
-  // clang-format off
-  const Eigen::Matrix3d _R_armor2world {
-    {cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch},
-    {sin_yaw * cos_pitch,  cos_yaw, sin_yaw * sin_pitch},
-    {         -sin_pitch,        0,           cos_pitch}
-  };
-  // clang-format on
+  Eigen::Matrix3d _R_armor2world;
+  _R_armor2world << cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch, sin_yaw * cos_pitch,
+    cos_yaw, sin_yaw * sin_pitch, -sin_pitch, 0, cos_pitch;
 
   // get R_armor2camera t_armor2camera
   const Eigen::Vector3d & t_armor2world = xyz_in_world;
