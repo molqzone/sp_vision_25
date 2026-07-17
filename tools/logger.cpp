@@ -14,7 +14,9 @@ std::shared_ptr<spdlog::logger> logger_ = nullptr;
 
 void set_logger()
 {
-  auto file_name = fmt::format("logs/{:%Y-%m-%d_%H-%M-%S}.log", std::chrono::system_clock::now());
+  const auto now = std::chrono::system_clock::now();
+  const auto local_time = fmt::localtime(std::chrono::system_clock::to_time_t(now));
+  auto file_name = fmt::format("logs/{:%Y-%m-%d_%H-%M-%S}.log", local_time);
   auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(file_name, true);
   file_sink->set_level(spdlog::level::debug);
 

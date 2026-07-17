@@ -6,6 +6,7 @@
 #include <opencv2/core/eigen.hpp>
 
 #include "armor.hpp"
+#include "tools/config.hpp"
 
 namespace auto_aim
 {
@@ -13,6 +14,7 @@ class Solver
 {
 public:
   explicit Solver(const std::string & config_path);
+  explicit Solver(const tools::Config & config);
 
   Eigen::Matrix3d R_gimbal2world() const;
 

@@ -2,7 +2,6 @@
 
 #include <fmt/chrono.h>
 #include <omp.h>
-#include <yaml-cpp/yaml.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -15,9 +14,14 @@
 namespace auto_aim
 {
 YOLOV8::YOLOV8(const std::string & config_path, bool debug)
-: classifier_(config_path), detector_(config_path), debug_(debug)
+: YOLOV8(tools::Config(config_path), debug)
 {
-  auto yaml = YAML::LoadFile(config_path);
+}
+
+YOLOV8::YOLOV8(const tools::Config & config, bool debug)
+: classifier_(config), detector_(config), debug_(debug)
+{
+  const auto & yaml = config.yaml();
 
   model_path_ = yaml["yolov8_model_path"].as<std::string>();
   device_ = yaml["device"].as<std::string>();
@@ -268,7 +272,9 @@ cv::Mat YOLOV8::get_pattern(const cv::Mat & bgr_img, const Armor & armor) const
 
 void YOLOV8::save(const Armor & armor) const
 {
-  auto file_name = fmt::format("{:%Y-%m-%d_%H-%M-%S}", std::chrono::system_clock::now());
+  const auto now = std::chrono::system_clock::now();
+  const auto local_time = fmt::localtime(std::chrono::system_clock::to_time_t(now));
+  auto file_name = fmt::format("{:%Y-%m-%d_%H-%M-%S}", local_time);
   auto img_path = fmt::format("{}/{}_{}.jpg", save_path_, armor.name, file_name);
   cv::imwrite(img_path, armor.pattern);
 }

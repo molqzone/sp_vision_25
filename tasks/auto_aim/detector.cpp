@@ -1,7 +1,6 @@
 #include "detector.hpp"
 
 #include <fmt/chrono.h>
-#include <yaml-cpp/yaml.h>
 
 #include <filesystem>
 
@@ -11,9 +10,13 @@
 namespace auto_aim
 {
 Detector::Detector(const std::string & config_path, bool debug)
-: classifier_(config_path), debug_(debug)
+: Detector(tools::Config(config_path), debug)
 {
-  auto yaml = YAML::LoadFile(config_path);
+}
+
+Detector::Detector(const tools::Config & config, bool debug) : classifier_(config), debug_(debug)
+{
+  const auto & yaml = config.yaml();
 
   threshold_ = yaml["threshold"].as<double>();
   max_angle_error_ = yaml["max_angle_error"].as<double>() / 57.3;  // degree to rad
@@ -346,7 +349,9 @@ cv::Point2f Detector::get_center_norm(const cv::Mat & bgr_img, const cv::Point2f
 
 void Detector::save(const Armor & armor) const
 {
-  auto file_name = fmt::format("{:%Y-%m-%d_%H-%M-%S}", std::chrono::system_clock::now());
+  const auto now = std::chrono::system_clock::now();
+  const auto local_time = fmt::localtime(std::chrono::system_clock::to_time_t(now));
+  auto file_name = fmt::format("{:%Y-%m-%d_%H-%M-%S}", local_time);
   auto img_path = fmt::format("{}/{}_{}.jpg", save_path_, armor.name, file_name);
   cv::imwrite(img_path, armor.pattern);
 }

@@ -17,6 +17,7 @@ class YOLO11 : public YOLOBase
 {
 public:
   YOLO11(const std::string & config_path, bool debug);
+  YOLO11(const tools::Config & config, bool debug);
 
   std::list<Armor> detect(const cv::Mat & bgr_img, int frame_count) override;
 

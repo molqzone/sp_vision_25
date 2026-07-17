@@ -19,6 +19,7 @@ class YOLOV8 : public YOLOBase
 {
 public:
   YOLOV8(const std::string & config_path, bool debug);
+  YOLOV8(const tools::Config & config, bool debug);
 
   std::list<Armor> detect(const cv::Mat & bgr_img, int frame_count) override;
 

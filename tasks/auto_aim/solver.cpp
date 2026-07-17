@@ -1,7 +1,5 @@
 #include "solver.hpp"
 
-#include <yaml-cpp/yaml.h>
-
 #include <vector>
 
 #include "tools/logger.hpp"
@@ -24,9 +22,11 @@ const std::vector<cv::Point3f> SMALL_ARMOR_POINTS{
   {0, -SMALL_ARMOR_WIDTH / 2, -LIGHTBAR_LENGTH / 2},
   {0, SMALL_ARMOR_WIDTH / 2, -LIGHTBAR_LENGTH / 2}};
 
-Solver::Solver(const std::string & config_path) : R_gimbal2world_(Eigen::Matrix3d::Identity())
+Solver::Solver(const std::string & config_path) : Solver(tools::Config(config_path)) {}
+
+Solver::Solver(const tools::Config & config) : R_gimbal2world_(Eigen::Matrix3d::Identity())
 {
-  auto yaml = YAML::LoadFile(config_path);
+  const auto & yaml = config.yaml();
 
   auto R_gimbal2imubody_data = yaml["R_gimbal2imubody"].as<std::vector<double>>();
   auto R_camera2gimbal_data = yaml["R_camera2gimbal"].as<std::vector<double>>();
@@ -97,13 +97,9 @@ std::vector<cv::Point2f> Solver::reproject_armor(
   auto sin_pitch = std::sin(pitch);
   auto cos_pitch = std::cos(pitch);
 
-  // clang-format off
-  const Eigen::Matrix3d R_armor2world {
-    {cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch},
-    {sin_yaw * cos_pitch,  cos_yaw, sin_yaw * sin_pitch},
-    {         -sin_pitch,        0,           cos_pitch}
-  };
-  // clang-format on
+  Eigen::Matrix3d R_armor2world;
+  R_armor2world << cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch, sin_yaw * cos_pitch, cos_yaw,
+    sin_yaw * sin_pitch, -sin_pitch, 0, cos_pitch;
 
   // get R_armor2camera t_armor2camera
   const Eigen::Vector3d & t_armor2world = xyz_in_world;
@@ -162,13 +158,9 @@ double Solver::oupost_reprojection_error(Armor armor, const double & pitch)
   auto sin_pitch = std::sin(pitch);
   auto cos_pitch = std::cos(pitch);
 
-  // clang-format off
-  const Eigen::Matrix3d _R_armor2world {
-    {cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch},
-    {sin_yaw * cos_pitch,  cos_yaw, sin_yaw * sin_pitch},
-    {         -sin_pitch,        0,           cos_pitch}
-  };
-  // clang-format on
+  Eigen::Matrix3d _R_armor2world;
+  _R_armor2world << cos_yaw * cos_pitch, -sin_yaw, cos_yaw * sin_pitch, sin_yaw * cos_pitch,
+    cos_yaw, sin_yaw * sin_pitch, -sin_pitch, 0, cos_pitch;
 
   // get R_armor2camera t_armor2camera
   const Eigen::Vector3d & t_armor2world = xyz_in_world;
