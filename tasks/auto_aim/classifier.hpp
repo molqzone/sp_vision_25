@@ -6,6 +6,7 @@
 #include <string>
 
 #include "armor.hpp"
+#include "tools/config.hpp"
 
 namespace auto_aim
 {
@@ -13,6 +14,7 @@ class Classifier
 {
 public:
   explicit Classifier(const std::string & config_path);
+  explicit Classifier(const tools::Config & config);
 
   void classify(Armor & armor);
 

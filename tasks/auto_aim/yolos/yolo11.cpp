@@ -1,7 +1,6 @@
 #include "yolo11.hpp"
 
 #include <fmt/chrono.h>
-#include <yaml-cpp/yaml.h>
 
 #include <filesystem>
 
@@ -11,9 +10,13 @@
 namespace auto_aim
 {
 YOLO11::YOLO11(const std::string & config_path, bool debug)
-: debug_(debug), detector_(config_path, false)
+: YOLO11(tools::Config(config_path), debug)
 {
-  auto yaml = YAML::LoadFile(config_path);
+}
+
+YOLO11::YOLO11(const tools::Config & config, bool debug) : debug_(debug), detector_(config, false)
+{
+  const auto & yaml = config.yaml();
 
   model_path_ = yaml["yolo11_model_path"].as<std::string>();
   device_ = yaml["device"].as<std::string>();

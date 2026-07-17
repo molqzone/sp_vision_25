@@ -1,7 +1,5 @@
 #include "solver.hpp"
 
-#include <yaml-cpp/yaml.h>
-
 #include <vector>
 
 #include "tools/logger.hpp"
@@ -24,9 +22,11 @@ const std::vector<cv::Point3f> SMALL_ARMOR_POINTS{
   {0, -SMALL_ARMOR_WIDTH / 2, -LIGHTBAR_LENGTH / 2},
   {0, SMALL_ARMOR_WIDTH / 2, -LIGHTBAR_LENGTH / 2}};
 
-Solver::Solver(const std::string & config_path) : R_gimbal2world_(Eigen::Matrix3d::Identity())
+Solver::Solver(const std::string & config_path) : Solver(tools::Config(config_path)) {}
+
+Solver::Solver(const tools::Config & config) : R_gimbal2world_(Eigen::Matrix3d::Identity())
 {
-  auto yaml = YAML::LoadFile(config_path);
+  const auto & yaml = config.yaml();
 
   auto R_gimbal2imubody_data = yaml["R_gimbal2imubody"].as<std::vector<double>>();
   auto R_camera2gimbal_data = yaml["R_camera2gimbal"].as<std::vector<double>>();

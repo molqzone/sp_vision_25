@@ -1,7 +1,6 @@
 #include "detector.hpp"
 
 #include <fmt/chrono.h>
-#include <yaml-cpp/yaml.h>
 
 #include <filesystem>
 
@@ -11,9 +10,13 @@
 namespace auto_aim
 {
 Detector::Detector(const std::string & config_path, bool debug)
-: classifier_(config_path), debug_(debug)
+: Detector(tools::Config(config_path), debug)
 {
-  auto yaml = YAML::LoadFile(config_path);
+}
+
+Detector::Detector(const tools::Config & config, bool debug) : classifier_(config), debug_(debug)
+{
+  const auto & yaml = config.yaml();
 
   threshold_ = yaml["threshold"].as<double>();
   max_angle_error_ = yaml["max_angle_error"].as<double>() / 57.3;  // degree to rad
